@@ -14,7 +14,7 @@ export default function ProductCard({ product, onNavigate }) {
     <article className="card">
       <div className="card-media">
         <img
-          src={primaryColor.image}
+          src={primaryColor?.images?.[0] ?? product.images[0]}
           alt={`${product.name} de WAO por ${formatPrice(product.price)}`}
           loading="lazy"
           decoding="async"

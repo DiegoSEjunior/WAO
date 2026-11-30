@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom'
 import { currentSeason } from '../../data/seasons.js'
+import { getProductsBySeason } from '../../data/products.js'
 import { ArrowRightIcon } from '../icons/Icons.jsx'
 import './FeaturedCollection.css'
 
 export default function FeaturedCollection() {
+  const pieceCount = getProductsBySeason(currentSeason.slug).length
+
   return (
     <section className="section featured" id="temporada">
       <div className="container featured-grid">
@@ -28,7 +31,7 @@ export default function FeaturedCollection() {
               <span>Colección</span>
             </li>
             <li>
-              <strong>06</strong>
+              <strong>{String(pieceCount).padStart(2, '0')}</strong>
               <span>Piezas</span>
             </li>
             <li>

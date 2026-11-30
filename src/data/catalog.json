@@ -1,0 +1,172 @@
+{
+  "products": [
+    {
+      "id": "d-ruah",
+      "slug": "ruah",
+      "name": "RUAH",
+      "price": 110000,
+      "category": "Hoodie",
+      "seasonSlug": "temporada-01",
+      "badge": "Nuevo",
+      "featured": true,
+      "colors": [
+        {
+          "name": "Negro",
+          "hex": "#17171a",
+          "images": [
+            "images/wao-black.svg"
+          ]
+        },
+        {
+          "name": "Blanco",
+          "hex": "#f2f1ed",
+          "images": [
+            "images/wao-white.svg"
+          ]
+        },
+        {
+          "name": "Arena",
+          "hex": "#f5e79f",
+          "images": [
+            "images/wao-arena.svg"
+          ]
+        },
+        {
+          "name": "Verde",
+          "hex": "#1d9163",
+          "images": [
+            "images/wao-verde.svg"
+          ]
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "stock": 14,
+      "images": [],
+      "description": "RUAH toma el nombre del aliento y la presencia. Un hoodie de corte oversized con una tipografía propia, creado para llevar un significado sin levantar la voz.",
+      "details": [
+        "Algodón peinado 380 g/m²",
+        "Corte oversized con hombro caído",
+        "Bolsillo canguro y capucha forrada",
+        "Tipografía exclusiva del diseño RUAH"
+      ],
+      "care": "Lavar a máquina con agua fría. No usar secadora. Planchar del revés."
+    },
+    {
+      "id": "d-lumen",
+      "slug": "lumen",
+      "name": "LUMEN",
+      "price": 118000,
+      "category": "Hoodie",
+      "seasonSlug": "temporada-01",
+      "badge": "Edición limitada",
+      "featured": true,
+      "colors": [
+        {
+          "name": "Negro",
+          "hex": "#17171a",
+          "images": [
+            "images/wao-black.svg"
+          ]
+        },
+        {
+          "name": "Blanco",
+          "hex": "#f2f1ed",
+          "images": [
+            "images/wao-white.svg"
+          ]
+        },
+        {
+          "name": "Arena",
+          "hex": "#f5e79f",
+          "images": [
+            "images/wao-arena.svg"
+          ]
+        },
+        {
+          "name": "Verde",
+          "hex": "#1d9163",
+          "images": [
+            "images/wao-verde.svg"
+          ]
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "stock": 6,
+      "images": [],
+      "description": "LUMEN nace de Jesús mi luz. Una pieza de edición limitada con serigrafía de alta densidad y una tipografía diferente a cada diseño de la temporada.",
+      "details": [
+        "Algodón peinado 400 g/m²",
+        "Serigrafía de alta densidad",
+        "Puños y cintura en canalé técnico",
+        "Tipografía exclusiva del diseño LUMEN"
+      ],
+      "care": "Lavar a máquina con agua fría, del revés. No usar secadora."
+    },
+    {
+      "id": "d-creador",
+      "slug": "creador",
+      "name": "CREADOR",
+      "price": 110000,
+      "category": "Hoodie",
+      "seasonSlug": "temporada-01",
+      "badge": "Nuevo",
+      "featured": true,
+      "colors": [
+        {
+          "name": "Negro",
+          "hex": "#17171a",
+          "images": [
+            "images/wao-black.svg"
+          ]
+        },
+        {
+          "name": "Blanco",
+          "hex": "#f2f1ed",
+          "images": [
+            "images/wao-white.svg"
+          ]
+        },
+        {
+          "name": "Arena",
+          "hex": "#f5e79f",
+          "images": [
+            "images/wao-arena.svg"
+          ]
+        },
+        {
+          "name": "Verde",
+          "hex": "#1d9163",
+          "images": [
+            "images/wao-verde.svg"
+          ]
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "stock": 9,
+      "images": [],
+      "description": "CREADOR es la pieza más firme de Genesis. La palabra ocupa toda la espalda en una tipografía grande que marca presencia y no necesita complementos.",
+      "details": [
+        "Algodón peinado 400 g/m²",
+        "Corte oversized con hombro caído",
+        "Serigrafía CREADOR de gran formato",
+        "Tipografía exclusiva del diseño CREADOR"
+      ],
+      "care": "Lavar a máquina con agua fría, del revés. No usar secadora."
+    }
+  ]
+}

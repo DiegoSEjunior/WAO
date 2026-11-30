@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
-const CART_KEY = 'wao-cart'
+const CART_KEY = 'wao-cart-v2'
 
 const CartContext = createContext(null)
 

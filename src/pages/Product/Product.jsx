@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getProductBySlug, getProductsBySeason } from '../../data/products.js'
 import { getSeasonBySlug } from '../../data/seasons.js'
@@ -16,19 +16,16 @@ export default function ProductPage() {
 
   const firstColor = product?.colors?.[0]
   const [selectedColor, setSelectedColor] = useState(firstColor)
+  const [activeImage, setActiveImage] = useState(
+    firstColor?.images?.[0] ?? product?.images?.[0],
+  )
   const [selectedSize, setSelectedSize] = useState('')
   const [sizeError, setSizeError] = useState('')
   const [justAdded, setJustAdded] = useState(false)
 
-  const gallery = useMemo(() => {
-    if (!product) return []
-    const unique = new Set()
-    product.colors.forEach((color) => unique.add(color.image))
-    product.images.forEach((image) => unique.add(image))
-    return [...unique]
-  }, [product])
-
-  const activeImage = selectedColor?.image ?? product?.images?.[0]
+  const gallery = selectedColor?.images?.length
+    ? selectedColor.images
+    : (product?.images ?? [])
 
   const slugRef = useRef(productSlug)
   useEffect(() => {
@@ -36,6 +33,7 @@ export default function ProductPage() {
     slugRef.current = productSlug
     const fresh = getProductBySlug(productSlug)
     setSelectedColor(fresh?.colors?.[0])
+    setActiveImage(fresh?.colors?.[0]?.images?.[0] ?? fresh?.images?.[0])
     setSelectedSize('')
     setSizeError('')
     setJustAdded(false)
@@ -85,17 +83,17 @@ export default function ProductPage() {
                 {product.badge && <span className="card-badge">{product.badge}</span>}
               </div>
 
-              <div className="product-thumbs" role="group" aria-label="Colores disponibles">
+              <p className="gallery-label">
+                Fotos del color {selectedColor?.name} · {gallery.length}
+              </p>
+              <div className="product-thumbs" role="group" aria-label={`Fotos del color ${selectedColor?.name ?? ''}`}>
                 {gallery.map((image, index) => (
                   <button
-                    key={image}
+                    key={`${image}-${index}`}
                     type="button"
                     className={`product-thumb ${activeImage === image ? 'is-active' : ''}`}
-                    onClick={() => {
-                      const match = product.colors.find((color) => color.image === image)
-                      if (match) setSelectedColor(match)
-                    }}
-                    aria-label={`Ver imagen ${index + 1} del producto`}
+                    onClick={() => setActiveImage(image)}
+                    aria-label={`Ver foto ${index + 1} del color ${selectedColor?.name ?? ''}`}
                   >
                     <img src={image} alt="" />
                   </button>
@@ -152,7 +150,10 @@ export default function ProductPage() {
                       role="radio"
                       aria-checked={selectedColor?.name === color.name}
                       className={`color-btn ${selectedColor?.name === color.name ? 'is-selected' : ''}`}
-                      onClick={() => setSelectedColor(color)}
+                      onClick={() => {
+                        setSelectedColor(color)
+                        setActiveImage(color.images[0] ?? product.images[0])
+                      }}
                     >
                       <span className="color-btn-swatch" style={{ backgroundColor: color.hex }} />
                       {color.name}

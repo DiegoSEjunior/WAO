@@ -40,7 +40,7 @@ export default function Hero() {
             src={heroImage}
             alt="Modelo con hoodie negro de la colección Genesis de WAO sobre fondo oscuro"
             loading="eager"
-            fetchPriority="high"
+            fetchpriority="high"
           />
           <figcaption className="hero-media-card" aria-hidden="true">
             <span className="hero-media-eyebrow">Temporada 01</span>

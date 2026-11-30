@@ -82,6 +82,14 @@ flatLay(
   { bgTop: '#f5f4f2', bgBottom: '#e9e8e5', fill: '#ffffff', stroke: '#161618', ink: '#161618' },
   'wao-white.svg',
 )
+flatLay(
+  { bgTop: '#f5e79f', bgBottom: '#e4d483', fill: '#dbca78', stroke: '#161618', ink: '#161618' },
+  'wao-arena.svg',
+)
+flatLay(
+  { bgTop: '#1d9163', bgBottom: '#126d4a', fill: '#177a54', stroke: '#eaf5ef', ink: '#eaf5ef' },
+  'wao-verde.svg',
+)
 
 writeSvg(
   'hero-editorial.svg',

@@ -2,9 +2,24 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../../context/CartContext.jsx'
 import { useLockBody } from '../../hooks/useLockBody.js'
+import { brand } from '../../data/brand.js'
 import { formatPrice } from '../../utils/format.js'
 import { BrandIcon, CartIcon, MinusIcon, PlusIcon, TrashIcon } from '../icons/Icons.jsx'
 import './CartDrawer.css'
+
+function buildOrderMessage(items, subtotal) {
+  const lines = items.map(
+    (item) =>
+      `- ${item.qty} × ${item.product.name} · Talla ${item.size} · Color ${item.color.name} · ${formatPrice(item.product.price)} c/u`,
+  )
+  return [
+    '¡Hola WAO! Quiero confirmar este pedido:',
+    '',
+    ...lines,
+    '',
+    `Subtotal: ${formatPrice(subtotal)} (IVA incluido)`,
+  ].join('\n')
+}
 
 function CartItem({ item }) {
   const { incrementItem, decrementItem, removeItem } = useCart()
@@ -12,7 +27,10 @@ function CartItem({ item }) {
   return (
     <li className="cart-item">
       <img
-        src={item.product.colors.find((c) => c.name === color.name)?.image ?? item.product.images[0]}
+        src={
+          item.product.colors.find((c) => c.name === color.name)?.images[0] ??
+          item.product.images[0]
+        }
         alt=""
         className="cart-item-img"
       />
@@ -62,6 +80,7 @@ function CartItem({ item }) {
 export default function CartDrawer() {
   const { items, count, subtotal, isOpen, closeCart } = useCart()
   const closeRef = useRef(null)
+  const checkoutHref = `https://wa.me/${brand.whatsapp.number}?text=${encodeURIComponent(buildOrderMessage(items, subtotal))}`
 
   useLockBody(isOpen)
 
@@ -132,10 +151,18 @@ export default function CartDrawer() {
                 <span>Subtotal</span>
                 <strong>{formatPrice(subtotal)}</strong>
               </div>
-              <p className="drawer-note">Envío calculado al finalizar la compra. IVA incluido.</p>
-              <button type="button" className="btn btn-primary btn-block" disabled title="Pagos disponibles próximamente">
-                Finalizar compra
-              </button>
+              <p className="drawer-note">
+                Se abrirá WhatsApp con el pedido listo para enviar. Envío calculado al finalizar la compra.
+              </p>
+              <a
+                href={checkoutHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary btn-block"
+                onClick={closeCart}
+              >
+                Finalizar compra por WhatsApp
+              </a>
               <button type="button" className="btn btn-ghost btn-block" onClick={closeCart}>
                 Seguir comprando
               </button>
