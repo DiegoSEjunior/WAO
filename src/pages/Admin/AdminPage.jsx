@@ -69,8 +69,8 @@ function validateDraft(draft) {
   if (draft.colors.some((color) => colorImages(color).length === 0)) {
     return 'Cada color necesita al menos una imagen.'
   }
-  if (draft.colors.some((color) => colorImages(color).length > 3)) {
-    return 'Cada color permite máximo 3 fotos.'
+  if (draft.colors.some((color) => colorImages(color).length > 4)) {
+    return 'Cada color permite máximo 4 fotos.'
   }
   return ''
 }
@@ -213,7 +213,7 @@ export default function AdminPage() {
           const filtered = next.filter((item) => item !== ref)
           return { ...color, images: filtered, image: filtered[0] ?? '' }
         }
-        if (next.length >= 3) return color
+        if (next.length >= 4) return color
         const added = [...next, ref]
         return { ...color, images: added, image: added[0] }
       }),
@@ -234,8 +234,8 @@ export default function AdminPage() {
       setError('El color necesita un nombre válido antes de subir fotos.')
       return
     }
-    if (colorImages(color).length + files.length > 3) {
-      setError('Cada color permite máximo 3 fotos.')
+    if (colorImages(color).length + files.length > 4) {
+      setError('Cada color permite máximo 4 fotos.')
       return
     }
     setUploadingColor(colorIndex)
@@ -492,7 +492,7 @@ export default function AdminPage() {
                   <button type="button" className="admin-mini-btn" onClick={addColor}>+ Agregar color</button>
                 </div>
                 <p className="admin-help">
-                  Cada color muestra 3 fotos en este orden: frente, espalda y modelo. En la tienda, al elegir un color se muestran solo sus fotos.
+                  Cada color muestra hasta 4 fotos en este orden: frente, espalda, modelo y detalle. En la tienda, al elegir un color se muestran solo sus fotos.
                 </p>
                 <div className="admin-colors">
                   {draft.colors.map((color, index) => {
@@ -528,7 +528,7 @@ export default function AdminPage() {
                         </div>
                         <div className="admin-color-photos">
                           <div className="admin-color-photos-head">
-                            <strong>{refs.length}/3 fotos</strong>
+                            <strong>{refs.length}/4 fotos</strong>
                             <label className="admin-upload admin-upload-sm">
                               {uploadingColor === index ? 'Subiendo…' : '+ Subir fotos'}
                               <input
@@ -541,11 +541,11 @@ export default function AdminPage() {
                             </label>
                           </div>
                           <div className="admin-color-slots">
-                            {[0, 1, 2].map((slotIndex) => {
+                            {[0, 1, 2, 3].map((slotIndex) => {
                               const ref = refs[slotIndex] ?? ''
                               return (
                                 <div className="admin-color-slot" key={slotIndex}>
-                                  <span className="admin-slot-label">{['Frente', 'Espalda', 'Modelo'][slotIndex]}</span>
+                                  <span className="admin-slot-label">{['Frente', 'Espalda', 'Modelo', 'Detalle'][slotIndex]}</span>
                                   {ref && <img src={imageUrl(ref)} alt="" loading="lazy" />}
                                   <select
                                     className="field"
@@ -610,7 +610,7 @@ export default function AdminPage() {
                   </label>
                 </div>
                 <p className="admin-help">
-                  Haz clic en una imagen para agregarla al color seleccionado (máximo 3). Si ya está en ese color, se quita.
+                  Haz clic en una imagen para agregarla al color seleccionado (máximo 4). Si ya está en ese color, se quita.
                 </p>
                 <label className="admin-field admin-search">
                   <span>Buscar en la librería</span>

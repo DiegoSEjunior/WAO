@@ -79,8 +79,8 @@ function validateCatalog(catalog) {
         : color.image
           ? [color.image]
           : []
-      if (refs.length > 3) {
-        throw new Error(`Producto ${index + 1}, color ${color.name}: máximo 3 fotos.`)
+      if (refs.length > 4) {
+        throw new Error(`Producto ${index + 1}, color ${color.name}: máximo 4 fotos.`)
       }
       refs.forEach(safeRef)
     })

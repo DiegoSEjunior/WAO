@@ -29,7 +29,7 @@ In the panel you can:
 1. Select an existing product or create a new one.
 2. Edit name, slug, price, stock, category, season, badge, sizes and featured flag.
 3. Edit each color (default: Negro, Blanco, Arena `#f5e79f`, Verde `#1d9163`) and its hex value.
-4. Upload up to 3 photos per color; they are saved under `products/<slug>/<color>/` and shown in slot order: frente, espalda, modelo.
+4. Upload up to 4 photos per color; they are saved under `products/<slug>/<color>/` and shown in slot order: frente, espalda, modelo, detalle.
 5. Reorder, remove or pick photos from the library for the color selected in "Agregar al color".
 6. Edit description, details (one per line) and care instructions.
 7. Click **Guardar catálogo**. The API validates the catalog before writing it.
@@ -51,7 +51,8 @@ Delete actions ask for confirmation. Deleting a product removes it from `catalog
       "images": [
         "products/ruah/negro/frente.jpg",
         "products/ruah/negro/espalda.jpg",
-        "products/ruah/negro/modelo.jpg"
+        "products/ruah/negro/modelo.jpg",
+        "products/ruah/negro/detalle.jpg"
       ]
     }
   ]
