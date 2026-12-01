@@ -18,7 +18,7 @@
   <path d="M -12% 103% A 95% 95% 0 0 1 116% -8%" fill="none" stroke="#e6e2d8" stroke-opacity="0.16" stroke-width="1.5"/>
   <rect width="100%" height="100%" filter="url(#grain)" opacity="0.04"/>
   
-  <text transform="rotate(-90 750 500)" x="750" y="500" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="600" letter-spacing="8" fill="#e6e2d8" fill-opacity="0.35">GENESIS MMXXVI</text>
+  <text transform="rotate(-90 750 500)" x="750" y="500" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="600" letter-spacing="8" fill="#e6e2d8" fill-opacity="0.35">WAO · MMXXVI</text>
   <circle cx="400" cy="560" r="318" fill="none" stroke="#e6e2d8" stroke-opacity="0.14" stroke-width="1"/>
   
   <g>

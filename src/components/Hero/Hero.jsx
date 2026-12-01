@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { currentSeason } from '../../data/seasons.js'
-import heroImage from '../../assets/images/hero-editorial.svg'
+import { resolveMedia } from '../../data/media.js'
 import { ArrowRightIcon } from '../icons/Icons.jsx'
 import './Hero.css'
 
 export default function Hero() {
+  const heroImage = resolveMedia('hero')
   return (
     <section className="hero" id="inicio">
       <span className="hero-wordmark" aria-hidden="true">
@@ -38,14 +39,14 @@ export default function Hero() {
         <figure className="hero-media">
           <img
             src={heroImage}
-            alt="Modelo con hoodie negro de la colección Genesis de WAO sobre fondo oscuro"
+            alt="Editorial de WAO: ropa urbana de diseño propio"
             loading="eager"
             fetchpriority="high"
           />
           <figcaption className="hero-media-card" aria-hidden="true">
-            <span className="hero-media-eyebrow">Temporada 01</span>
-            <strong>GENESIS</strong>
-            <span className="hero-media-status">Disponible ahora</span>
+            <span className="hero-media-eyebrow">WAO</span>
+            <strong>Diseño propio</strong>
+            <span className="hero-media-status">Edición limitada</span>
           </figcaption>
         </figure>
       </div>

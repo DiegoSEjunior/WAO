@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { currentSeason } from '../../data/seasons.js'
-import storyImage from '../../assets/images/story-edit.svg'
+import { resolveMedia } from '../../data/media.js'
 import { ArrowRightIcon } from '../icons/Icons.jsx'
 import './Story.css'
 
@@ -23,6 +23,7 @@ const pillars = [
 ]
 
 export default function Story() {
+  const storyImage = resolveMedia('story')
   return (
     <section className="section story" id="nosotros">
       <div className="container">

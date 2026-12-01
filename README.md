@@ -38,6 +38,32 @@ The Genesis collection has three designs: **RUAH** (Espíritu Santo), **LUMEN** 
 
 Delete actions ask for confirmation. Deleting a product removes it from `catalog.json` but keeps its image files.
 
+## Managing homepage images
+
+The panel also has an **Inicio de la tienda** section for the five images that used to be hard-coded:
+
+| Slot | Where it appears |
+| --- | --- |
+| `hero` | Home hero block. |
+| `story` | Home editorial block ("Nuestra historia"). |
+| `temporada-01`, `temporada-02`, `temporada-03` | Season cards, featured collection and each `/coleccion/<season>` page. |
+
+Selections are written to `src/data/media.json`:
+
+```json
+{
+  "hero": "media/hero/portada.jpg",
+  "story": "",
+  "seasons": {
+    "temporada-01": "",
+    "temporada-02": "",
+    "temporada-03": ""
+  }
+}
+```
+
+An empty value means "use the illustration bundled in `src/assets/images/`". Uploaded files go to `src/assets/media/<slot>/`; the panel crops each photo to 4:5 and exports a 1200×1500 JPEG in the browser before uploading. **Usar SVG** clears the slot and restores the original illustration. `src/data/media.js` resolves these references with `import.meta.glob` and falls back to the default SVG when a file is missing.
+
 ## How images are resolved
 
 `src/data/productImages.js` collects every image under `src/assets/images/` and `src/assets/products/` with `import.meta.glob`. Catalog entries reference images by their path relative to `src/assets/`:
@@ -73,7 +99,7 @@ Supported formats: `.jpg`, `.jpeg`, `.png`, `.webp`, `.avif`, `.svg`. Upper size
 | `price`, `stock` | numbers | COP and available units. `stock: 0` renders as sold out. |
 | `seasonSlug` | string | Must match a slug in `src/data/seasons.js`. |
 | `featured` | boolean | Shows the product on the home page. |
-| `colors` | array | At least one `{ name, hex, images }`; up to 3 ordered photos per color (`image` also accepted as a single photo). |
+| `colors` | array | At least one `{ name, hex, images }`; up to 4 ordered photos per color (`image` also accepted as a single photo). |
 | `sizes` | array of strings | E.g. `["S", "M", "L", "XL"]`. |
 | `images` | array of strings | Optional fallback gallery; image references relative to `src/assets/`. |
 | `description`, `care` | strings | Product detail copy. |
@@ -86,8 +112,10 @@ Supported formats: `.jpg`, `.jpeg`, `.png`, `.webp`, `.avif`, `.svg`. Upper size
 | GET | `/__admin/catalog` | Read `src/data/catalog.json`. |
 | PUT | `/__admin/catalog` | Validate and write the catalog. |
 | GET | `/__admin/images` | List available image references. |
-| POST | `/__admin/upload` | Save an image. Headers: `x-product-slug`, optional `x-color-slug`, `x-file-name`. |
-| DELETE | `/__admin/image?ref=...` | Delete an image under `products/` only. |
+| GET | `/__admin/media` | Read `src/data/media.json` (homepage slots). |
+| PUT | `/__admin/media` | Validate and write the homepage image references. |
+| POST | `/__admin/upload` | Save an image. Headers: `x-product-slug`, optional `x-color-slug`, `x-file-name`. Add `x-media-key` (`hero`, `story`, `temporada-0X`) to save under `media/<slot>/` instead. |
+| DELETE | `/__admin/image?ref=...` | Delete an image under `products/` or `media/` only. |
 
 Both `/__admin/...` and `/WAO/__admin/...` are accepted by the middleware.
 

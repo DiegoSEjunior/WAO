@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { seasons } from '../../data/seasons.js'
+import { DEFAULT_MEDIA } from '../../data/media.js'
+import { resizeToHomepageImage } from '../../utils/imageResize.js'
 import './Admin.css'
 
 const API = '/__admin'
@@ -33,6 +35,26 @@ const DEFAULT_COLORS = [
   { name: 'Arena', hex: '#f5e79f' },
   { name: 'Verde', hex: '#1d9163' },
 ]
+
+const MEDIA_SLOTS = [
+  { key: 'hero', label: 'Portada principal', hint: 'Bloque de inicio (hero)' },
+  { key: 'story', label: 'Historia', hint: 'Bloque editorial' },
+  { key: 'temporada-01', label: 'Temporada 01 · Genesis', hint: 'Portada de temporada' },
+  { key: 'temporada-02', label: 'Temporada 02', hint: 'Portada de temporada' },
+  { key: 'temporada-03', label: 'Temporada 03', hint: 'Portada de temporada' },
+]
+
+function mediaRef(media, key) {
+  if (!media) return ''
+  if (key === 'hero' || key === 'story') return media[key] ?? ''
+  return media.seasons?.[key] ?? ''
+}
+
+function withMediaRef(media, key, ref) {
+  const base = media ?? { hero: '', story: '', seasons: {} }
+  if (key === 'hero' || key === 'story') return { ...base, [key]: ref }
+  return { ...base, seasons: { ...(base.seasons ?? {}), [key]: ref } }
+}
 
 function colorImages(color) {
   if (Array.isArray(color.images)) return color.images
@@ -87,17 +109,21 @@ export default function AdminPage() {
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
   const [uploadingColor, setUploadingColor] = useState(-1)
+  const [media, setMedia] = useState(null)
+  const [uploadingMedia, setUploadingMedia] = useState('')
 
   const load = useCallback(async () => {
     setSaving(true)
     setError('')
     try {
-      const [catalogData, imageData] = await Promise.all([
+      const [catalogData, imageData, mediaData] = await Promise.all([
         request('/catalog'),
         request('/images'),
+        request('/media'),
       ])
       setCatalog(catalogData)
       setImages(imageData.images ?? [])
+      setMedia(mediaData)
       const first = catalogData.products[0]
       setActiveSlug(first?.slug ?? '')
       setDraft(first ? JSON.parse(JSON.stringify(first)) : blankProduct())
@@ -286,9 +312,66 @@ export default function AdminPage() {
           return { ...color, images: refs, image: refs[0] ?? '' }
         }),
       }))
-      setStatus('Imagen borrada. Guarda el catálogo para aplicar el cambio.')
+      const usedBy = MEDIA_SLOTS.filter((slot) => mediaRef(media, slot.key) === ref)
+      if (usedBy.length) {
+        let nextMedia = media
+        usedBy.forEach((slot) => {
+          nextMedia = withMediaRef(nextMedia, slot.key, '')
+        })
+        await saveMedia(nextMedia)
+      }
+      setStatus('Imagen borrada. Guarda el catálogo para aplicar el cambio en productos.')
     } catch (deleteError) {
       setError(deleteError.message)
+    }
+  }
+
+  async function saveMedia(nextMedia) {
+    await request('/media', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(nextMedia),
+    })
+    setMedia(nextMedia)
+  }
+
+  async function handleMediaUpload(event, key) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setUploadingMedia(key)
+    setError('')
+    try {
+      const resized = await resizeToHomepageImage(file)
+      const data = await request('/upload', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/octet-stream',
+          'x-media-key': key,
+          'x-file-name': resized.name,
+        },
+        body: await resized.arrayBuffer(),
+      })
+      await saveMedia(withMediaRef(media, key, data.ref))
+      setImages((current) => (current.includes(data.ref) ? current : [...current, data.ref].sort()))
+      setStatus('Imagen de inicio guardada en src/data/media.json. Haz push a main para publicarla.')
+    } catch (uploadError) {
+      setError(uploadError.message)
+    } finally {
+      setUploadingMedia('')
+    }
+  }
+
+  async function resetMediaSlot(key) {
+    setUploadingMedia(key)
+    setError('')
+    try {
+      await saveMedia(withMediaRef(media, key, ''))
+      setStatus('Slot restaurado al SVG original. Haz push a main para publicarlo.')
+    } catch (resetError) {
+      setError(resetError.message)
+    } finally {
+      setUploadingMedia('')
     }
   }
 
@@ -397,6 +480,51 @@ export default function AdminPage() {
             </aside>
 
             <div className="admin-main">
+              <section className="admin-panel">
+                <h2>Inicio de la tienda</h2>
+                <p className="admin-help">
+                  Portada, historia y portadas de temporada. Las fotos se recortan a 4:5 y se exportan a 1200×1500. Sin
+                  foto, cada slot usa el SVG original.
+                </p>
+                <div className="admin-media-grid">
+                  {MEDIA_SLOTS.map((slot) => {
+                    const ref = mediaRef(media, slot.key)
+                    const busy = uploadingMedia === slot.key
+                    return (
+                      <div className={`admin-media-card ${ref ? 'has-photo' : 'is-default'}`} key={slot.key}>
+                        <div className="admin-media-head">
+                          <strong>{slot.label}</strong>
+                          <span>{slot.hint}</span>
+                        </div>
+                        <div className="admin-media-preview">
+                          <img src={ref ? imageUrl(ref) : DEFAULT_MEDIA[slot.key]} alt="" loading="lazy" />
+                        </div>
+                        <p className="admin-media-ref">{ref || 'SVG original'}</p>
+                        <div className="admin-media-actions">
+                          <label className="admin-upload admin-upload-sm">
+                            {busy ? 'Subiendo…' : ref ? 'Reemplazar' : 'Subir foto'}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(event) => handleMediaUpload(event, slot.key)}
+                              disabled={busy}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            className="admin-mini-btn"
+                            onClick={() => resetMediaSlot(slot.key)}
+                            disabled={busy || !ref}
+                          >
+                            Usar SVG
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </section>
+
               <section className="admin-panel">
                 <h2>Datos básicos</h2>
                 <div className="admin-grid">
@@ -626,7 +754,7 @@ export default function AdminPage() {
                         <img src={imageUrl(ref)} alt="" loading="lazy" />
                         <span>{ref.split('/').pop()}</span>
                       </button>
-                      {ref.startsWith('products/') && (
+                      {ref.startsWith('products/') || ref.startsWith('media/') ? (
                         <button
                           type="button"
                           className="admin-library-delete"
@@ -635,7 +763,7 @@ export default function AdminPage() {
                         >
                           ×
                         </button>
-                      )}
+                      ) : null}
                     </div>
                   ))}
                 </div>

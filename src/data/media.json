@@ -1,0 +1,9 @@
+{
+  "hero": "media/hero/wao-modelo-con-logo.jpg",
+  "story": "",
+  "seasons": {
+    "temporada-01": "media/temporada-01/wao-genesis-campana-v5.jpg",
+    "temporada-02": "",
+    "temporada-03": ""
+  }
+}

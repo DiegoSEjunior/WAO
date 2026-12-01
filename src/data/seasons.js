@@ -1,6 +1,4 @@
-import genesisCover from '../assets/images/genesis-cover.svg'
-import cover02 from '../assets/images/cover-02.svg'
-import cover03 from '../assets/images/cover-03.svg'
+import { resolveMedia } from './media.js'
 
 export const seasons = [
   {
@@ -11,7 +9,7 @@ export const seasons = [
     tagline: 'El principio de todo.',
     description:
       'Una colección construida alrededor de una identidad. Siluetas amplias, negro profundo, bone y piezas pensadas para durar más que una temporada.',
-    image: genesisCover,
+    image: resolveMedia('temporada-01'),
     status: 'available',
     statusLabel: 'Disponible',
     featured: true,
@@ -24,7 +22,7 @@ export const seasons = [
     tagline: 'La noche toma el control.',
     description:
       'La siguiente etapa de la historia. Menos luz, más sombra, mismas convicciones. En producción.',
-    image: cover02,
+    image: resolveMedia('temporada-02'),
     status: 'upcoming',
     statusLabel: 'Próximamente',
     featured: false,
@@ -37,7 +35,7 @@ export const seasons = [
     tagline: 'El peso del propósito.',
     description:
       'Una colección que carga con el mapa completo de la identidad WAO. Próximamente.',
-    image: cover03,
+    image: resolveMedia('temporada-03'),
     status: 'upcoming',
     statusLabel: 'Próximamente',
     featured: false,

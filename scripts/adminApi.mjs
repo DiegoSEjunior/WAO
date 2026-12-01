@@ -4,12 +4,16 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CATALOG_FILE = join(ROOT, 'src', 'data', 'catalog.json')
+const MEDIA_FILE = join(ROOT, 'src', 'data', 'media.json')
 const ASSETS_DIR = join(ROOT, 'src', 'assets')
+const MEDIA_DIR = join(ASSETS_DIR, 'media')
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.svg'])
 const MAX_JSON_BYTES = 2 * 1024 * 1024
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024
 const API_PREFIXES = ['/WAO/__admin', '/__admin']
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const MEDIA_KEYS = new Set(['hero', 'story', 'temporada-01', 'temporada-02', 'temporada-03'])
+const EMPTY_MEDIA = { hero: '', story: '', seasons: { 'temporada-01': '', 'temporada-02': '', 'temporada-03': '' } }
 
 function sendJson(res, status, payload) {
   res.statusCode = status
@@ -94,6 +98,43 @@ function validateCatalog(catalog) {
   })
 }
 
+function validateMedia(media) {
+  if (!media || typeof media !== 'object' || Array.isArray(media)) {
+    throw new Error('Las imágenes de inicio deben ser un objeto.')
+  }
+  const checkRef = (ref, label) => {
+    if (ref === undefined || ref === null || ref === '') return
+    const { clean } = safeRef(ref)
+    if (!clean.startsWith('media/')) {
+      throw new Error(`La imagen de ${label} debe estar dentro de src/assets/media.`)
+    }
+  }
+  checkRef(media.hero, 'la portada')
+  checkRef(media.story, 'la historia')
+  if (media.seasons !== undefined) {
+    if (!media.seasons || typeof media.seasons !== 'object' || Array.isArray(media.seasons)) {
+      throw new Error('"seasons" debe ser un objeto con una imagen por temporada.')
+    }
+    Object.keys(media.seasons).forEach((slug) => {
+      if (!MEDIA_KEYS.has(slug)) throw new Error(`Temporada desconocida: ${slug}`)
+      checkRef(media.seasons[slug], `la temporada ${slug}`)
+    })
+  }
+}
+
+function emptyMedia() {
+  return { hero: '', story: '', seasons: { ...EMPTY_MEDIA.seasons } }
+}
+
+function readMedia() {
+  if (!existsSync(MEDIA_FILE)) return emptyMedia()
+  try {
+    return JSON.parse(readFileSync(MEDIA_FILE, 'utf8'))
+  } catch {
+    return emptyMedia()
+  }
+}
+
 function listImages() {
   const refs = []
   function walk(directory) {
@@ -109,6 +150,23 @@ function listImages() {
   }
   walk(ASSETS_DIR)
   return refs.sort()
+}
+
+async function uploadMedia(req, res, mediaKey) {
+  if (!MEDIA_KEYS.has(mediaKey)) throw new Error('Sección de inicio no válida.')
+  const rawName = String(req.headers['x-file-name'] ?? '')
+  const fileName = rawName.split(/[/\\]/).pop().replace(/[^a-zA-Z0-9._-]/g, '-')
+  if (!fileName || !IMAGE_EXTENSIONS.has(extname(fileName).toLowerCase())) {
+    throw new Error('Nombre de archivo o formato no válido.')
+  }
+  const buffer = await readBody(req, MAX_IMAGE_BYTES)
+  if (!buffer.length) throw new Error('El archivo está vacío.')
+  const directory = join(MEDIA_DIR, mediaKey)
+  mkdirSync(directory, { recursive: true })
+  const target = join(directory, fileName)
+  const replaced = existsSync(target)
+  writeFileSync(target, buffer)
+  return sendJson(res, 200, { ref: `media/${mediaKey}/${fileName}`, replaced })
 }
 
 export function adminApi() {
@@ -142,7 +200,22 @@ export function adminApi() {
             return sendJson(res, 200, { images: listImages() })
           }
 
+          if (req.method === 'GET' && route === '/media') {
+            return sendJson(res, 200, readMedia())
+          }
+
+          if (req.method === 'PUT' && route === '/media') {
+            const raw = (await readBody(req, MAX_JSON_BYTES)).toString('utf8')
+            const media = JSON.parse(raw)
+            validateMedia(media)
+            writeFileSync(MEDIA_FILE, `${JSON.stringify(media, null, 2)}\n`, 'utf8')
+            return sendJson(res, 200, { ok: true })
+          }
+
           if (req.method === 'POST' && route === '/upload') {
+            const mediaKey = String(req.headers['x-media-key'] ?? '')
+            if (mediaKey) return await uploadMedia(req, res, mediaKey)
+
             const slug = String(req.headers['x-product-slug'] ?? '')
             const colorSlug = String(req.headers['x-color-slug'] ?? '')
             const rawName = String(req.headers['x-file-name'] ?? '')
@@ -165,8 +238,8 @@ export function adminApi() {
 
           if (req.method === 'DELETE' && route === '/image') {
             const { clean, target } = safeRef(query.get('ref'))
-            if (!clean.startsWith('products/')) {
-              throw new Error('Solo se pueden borrar imágenes de la carpeta products.')
+            if (!clean.startsWith('products/') && !clean.startsWith('media/')) {
+              throw new Error('Solo se pueden borrar imágenes de products o media.')
             }
             if (!existsSync(target)) throw new Error('La imagen no existe.')
             unlinkSync(target)
